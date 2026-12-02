@@ -4,7 +4,7 @@
 
 **A full-stack blogging platform**
 
-![Blog branding](public/blog_banner.png)
+![Blog App capability overview](assets/readme/cover.svg)
 
 [Live demo](https://blog-app-natc.vercel.app/)
 
@@ -35,7 +35,7 @@ Full-stack blogging platform built with Next.js 14 (App Router), TypeScript, Tai
 
 ## Product preview
 
-[Open the live blog](https://blog-app-natc.vercel.app/) to explore its feed and navigation. The banner is an existing project asset, not a new screenshot.
+[Open the live blog](https://blog-app-natc.vercel.app/) to explore its feed and navigation. The cover summarizes capabilities, not a screenshot. The live demo is the place to inspect the actual interface.
 
 ## Local development
 
