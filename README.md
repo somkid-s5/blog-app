@@ -1,10 +1,26 @@
+<div align="center">
+
 # Blog App
+
+**A full-stack blogging platform**
+
+![Blog branding](public/blog_banner.png)
+
+[Live demo](https://blog-app-natc.vercel.app/)
+
+![Next.js](https://img.shields.io/badge/Next.js-14-black?logo=next.js)
+![MongoDB](https://img.shields.io/badge/MongoDB-Database-47a248?logo=mongodb)
+![Prisma](https://img.shields.io/badge/Prisma-ORM-2d3748?logo=prisma)
+
+</div>
+
+## Overview
 
 Full-stack blogging platform built with Next.js 14 (App Router), TypeScript, Tailwind CSS, Prisma, MongoDB, NextAuth, and Firebase Storage.
 
 **Live Demo:** [https://blog-app-natc.vercel.app/](https://blog-app-natc.vercel.app/)
 
-## Tech Stack
+## Tech stack
 
 - **Framework:** Next.js 14, TypeScript, Tailwind CSS
 - **Database & Auth:** Prisma, MongoDB, NextAuth (Credentials & Google OAuth)
@@ -17,13 +33,17 @@ Full-stack blogging platform built with Next.js 14 (App Router), TypeScript, Tai
 - Create/edit posts with rich text and image uploads
 - Paginated feed, popular posts, and category/tag filtering
 
-## Local Development
+## Product preview
+
+[Open the live blog](https://blog-app-natc.vercel.app/) to explore its feed and navigation. The banner is an existing project asset, not a new screenshot.
+
+## Local development
 
 1. Copy `.env.example` to `.env` and fill in your MongoDB, NextAuth, and Firebase values.
 2. Install dependencies and generate the Prisma client:
 
 ```bash
-npm install
+npm ci
 npx prisma generate
 npm run dev
 ```
