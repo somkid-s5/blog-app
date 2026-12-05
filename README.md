@@ -1,60 +1,47 @@
 <div align="center">
 
-# Blog App
+# Chronicle — Editorial Blog App
 
-**A full-stack blogging platform**
+**A modern full-stack editorial publishing platform built with Next.js 15 and Supabase**
 
-![Blog App capability overview](assets/readme/cover.svg)
+[Live Demo](https://blog-app-natc.vercel.app/)
 
-[Previous demo URL](https://blog-app-natc.vercel.app/)
-
-![Next.js](https://img.shields.io/badge/Next.js-14-black?logo=next.js)
-![MongoDB](https://img.shields.io/badge/MongoDB-Database-47a248?logo=mongodb)
-![Prisma](https://img.shields.io/badge/Prisma-ORM-2d3748?logo=prisma)
+![Next.js](https://img.shields.io/badge/Next.js-15-black?logo=next.js)
+![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL%20%2B%20Auth%20%2B%20Storage-3ECF8E?logo=supabase)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind-3.4-38B2AC?logo=tailwind-css)
 
 </div>
 
 ## Overview
 
-A full-stack web development project with a public post feed, authenticated content editing and cloud-backed media. The repository includes Docker packaging and a sample environment file; the current code also updates the Sharp dependency for image processing.
+Chronicle is a full-stack editorial blogging platform redesigned from the ground up with an **Editorial Minimal** interface, **Supabase Native** backend (PostgreSQL + Row Level Security, Supabase Auth, Supabase Storage), and **Tiptap** rich-text authoring.
 
-## Tech stack
+## Tech Stack
 
-- **Framework:** Next.js 14.2, React 18, TypeScript 5, Tailwind CSS 3.4
-- **Database & Auth:** Prisma 5.13, MongoDB, NextAuth 4 (Credentials & Google OAuth)
-- **Media & Editor:** Firebase Storage, ReactQuill
+- **Framework:** Next.js 15 (App Router, Server Components, Server Actions), React 19, TypeScript 5
+- **Styling:** Tailwind CSS 3.4, `@tailwindcss/typography`, `next-themes` (Light / Dark mode), `lucide-react`
+- **Backend & Auth:** Supabase (`@supabase/ssr`, PostgreSQL + RLS, Email/Password & Google OAuth, Supabase Storage)
+- **Editor & Security:** Tiptap Rich Text Editor, `isomorphic-dompurify` HTML sanitization
 
 ## Features
 
-- Light/dark theme toggle and responsive layout
-- Authentication and authorization (Credentials + Google OAuth)
-- Create/edit posts with rich text and image uploads
-- Paginated feed, popular posts, and category/tag filtering
+- **Editorial Feed & Discovery:** Featured hero story, full-text search (`/?q=...`), category filtering (`/tag/[slug]`), accurate pagination, and Most Popular sidebar.
+- **Rich Authoring (`/write`, `/edit/[slug]`):** Tiptap editor with formatting toolbar, inline image & cover image uploads to Supabase Storage, Draft / Published workflow, and Thai + English slug & reading-time support.
+- **Reader Engagement (`/posts/[slug]`):** Sanitized article prose, automatic view counting, Likes, Bookmarks, Share link, and live Comments.
+- **Author Studio (`/dashboard`, `/authors/[id]`):** Manage published stories, drafts, bookmarks, and update author profile & avatar.
 
-## Product preview
+## Local Development
 
-The screenshots show the Next.js app running locally with sample posts and a fixture API. The previous public deployment returned HTTP 500 during verification on December 5, 2026.
-
-### Home feed
-
-![Blog App home feed with sample posts](assets/readme/screenshots/home.webp)
-
-### Category page
-
-![Blog App Automation category with one sample post](assets/readme/screenshots/category.webp)
-
-## Local development
-
-1. Copy `.env.example` to `.env` and fill in your MongoDB, NextAuth, and Firebase values.
-2. Install dependencies and generate the Prisma client:
+1. Copy `.env.example` to `.env.local` and fill in your Supabase project URL and anon/publishable key.
+2. Install dependencies and start the development server:
 
 ```bash
-npm ci
-npx prisma generate
+npm install
 npm run dev
 ```
 
-Open http://localhost:3000. Use a separate development database and Firebase project; never commit environment secrets.
+Open http://localhost:3000.
 
 ## Verification
 
@@ -62,7 +49,3 @@ Open http://localhost:3000. Use a separate development database and Firebase pro
 npm run lint
 npm run build
 ```
-
-## Packaging and limitations
-
-A Node.js 20 Alpine Dockerfile and Compose configuration are included. Review environment requirements and dependency security before production use; the linked demo and historical project do not establish current production readiness.

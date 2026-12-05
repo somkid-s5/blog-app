@@ -1,52 +1,99 @@
-import CategoryList from "@/components/Category-List";
-import React from "react";
-import PostsList from "@/components/Posts-Recent";
-import { useRouter } from "next/router";
-import PostCard from "@/components/Post-Card";
+import Link from "next/link";
+import PostCard from "@/components/PostCard";
+import Pagination from "@/components/Pagination";
+import {
+  getCategories,
+  getCategoryBySlug,
+  getPublishedPosts,
+} from "@/lib/queries/posts";
 
-interface TypeSlug {
-  slug: string;
-}
-interface Typepage {
-  page: string;
-}
-interface resType {
-  posts: any[];
-  count: number;
-}
+export const dynamic = "force-dynamic";
 
-const getData = async (cat: string): Promise<resType> => {
-  const res = await fetch(process.env.NEXT_PUBLIC_URL?.replace(/\/+$/, "") + `/api/posts?&cat=${cat}`, {
-    cache: "no-store",
-  });
+export default async function CategoryPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<{ page?: string }>;
+}) {
+  const { slug } = await params;
+  const resolvedSearch = await searchParams;
+  const page = Math.max(
+    1,
+    Number.parseInt(resolvedSearch.page || "1", 10) || 1
+  );
 
-  if (!res.ok) {
-    throw new Error("Failed");
-  }
-
-  return res.json();
-};
-
-const TagPage = async ({ params }: { params: TypeSlug }) => {
-  const { slug } = params;
-  const { posts } = await getData(slug);
+  const [category, categories, { posts, totalPages, totalCount }] =
+    await Promise.all([
+      getCategoryBySlug(slug),
+      getCategories(),
+      getPublishedPosts({ page, pageSize: 8, category: slug }),
+    ]);
 
   return (
-    <div className="grid my-5 gap-5 p-5">
-      <div className="grid gap-5  justify-center text-center">
-        <CategoryList />
-        <h1 className="text-4xl font-bold">{posts[0]?.cat?.title ?? slug}</h1>
-      </div>
-      <div className="grid gap-5">
-        <h1 className="text-xl font-bold">Recent Post</h1>
-        <div className="grid md:grid-cols-2 lg:grid-cols-3  gap-5 ">
-          {posts?.map((item: any) => (
-            <PostCard item={item} key={item._id} style={"grid"} />
+    <div className="py-10">
+      <header className="border-b border-zinc-200/80 pb-8 dark:border-zinc-800/80">
+        <p className="text-xs font-semibold uppercase tracking-widest text-accent">
+          Topic
+        </p>
+        <h1 className="mt-2 font-serif text-4xl font-bold text-zinc-900 dark:text-zinc-50">
+          {category?.title ?? slug}
+        </h1>
+        {category?.description && (
+          <p className="mt-2 max-w-2xl text-base text-zinc-600 dark:text-zinc-400">
+            {category.description}
+          </p>
+        )}
+        <p className="mt-3 text-xs text-zinc-500">
+          {totalCount} {totalCount === 1 ? "story" : "stories"}
+        </p>
+
+        <div className="mt-6 flex flex-wrap gap-2">
+          <Link
+            href="/"
+            className="rounded-full border border-zinc-200 bg-white px-3.5 py-1 text-xs font-medium text-zinc-700 hover:border-zinc-400 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300"
+          >
+            All Stories
+          </Link>
+          {categories.map((cat) => (
+            <Link
+              key={cat.slug}
+              href={`/tag/${cat.slug}`}
+              className={`rounded-full border px-3.5 py-1 text-xs font-medium transition ${
+                cat.slug === slug
+                  ? "border-zinc-900 bg-zinc-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-900"
+                  : "border-zinc-200 bg-white text-zinc-700 hover:border-zinc-400 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300"
+              }`}
+            >
+              {cat.title}
+            </Link>
           ))}
         </div>
-      </div>
+      </header>
+
+      <section className="mt-8 max-w-4xl">
+        {posts.length === 0 ? (
+          <div className="rounded-2xl border border-dashed border-zinc-200 p-12 text-center dark:border-zinc-800">
+            <p className="font-serif text-xl font-semibold text-zinc-800 dark:text-zinc-200">
+              No stories in this topic yet
+            </p>
+            <Link
+              href="/write"
+              className="mt-4 inline-block rounded-full bg-zinc-900 px-5 py-2 text-sm font-medium text-white dark:bg-zinc-100 dark:text-zinc-900"
+            >
+              Write the first one
+            </Link>
+          </div>
+        ) : (
+          posts.map((post) => <PostCard key={post.id} post={post} />)
+        )}
+
+        <Pagination
+          page={page}
+          totalPages={totalPages}
+          basePath={`/tag/${slug}`}
+        />
+      </section>
     </div>
   );
-};
-
-export default TagPage;
+}

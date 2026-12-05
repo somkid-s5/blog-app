@@ -1,47 +1,76 @@
-import { FC } from "react";
-import PostsPopList from "./Posts-Popular";
-import CategoryList from "./Category-List";
+import Link from "next/link";
+import { TrendingUp, Eye } from "lucide-react";
+import type { PostCategory, PostSummary } from "@/lib/queries/posts";
+import { formatDate } from "@/lib/utils/format";
 
-interface resType {
-  posts: any;
-}
-
-const getData = async (): Promise<resType> => {
-  const res = await fetch(process.env.NEXT_PUBLIC_URL?.replace(/\/+$/, "") + "/api/posts/popular", {
-    cache: "no-store",
-  });
-
-  if (!res.ok) {
-    throw new Error("Failed");
-  }
-
-  return res.json();
-};
-
-const SideMenu = async () => {
-  const { posts } = await getData();
+export default function SideMenu({
+  popularPosts,
+  categories,
+}: {
+  popularPosts: PostSummary[];
+  categories: PostCategory[];
+}) {
   return (
-    <aside className="hidden  lg:flex flex-col flex-1 gap-5">
+    <aside className="space-y-10 lg:sticky lg:top-24 lg:self-start">
       <div>
-        <div>
-          <p className=" font-light text-gray-500">What&#39;s hot</p>
-          <h1 className="text-xl font-bold">Most Popular</h1>
+        <div className="mb-4 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+          <TrendingUp className="h-4 w-4 text-accent" />
+          <span>Most Popular</span>
         </div>
-        <div className="grid gap-5">
-          {posts?.map((item: any) => (
-            <PostsPopList item={item} key={item._id} />
+
+        <div className="space-y-5">
+          {popularPosts.map((post, idx) => (
+            <div key={post.id} className="flex gap-3.5">
+              <span className="font-serif text-2xl font-bold leading-none text-zinc-300 dark:text-zinc-700">
+                0{idx + 1}
+              </span>
+              <div className="min-w-0 flex-1">
+                <div className="mb-1 flex items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400">
+                  {post.category && (
+                    <Link
+                      href={`/tag/${post.category.slug}`}
+                      className="font-medium text-zinc-700 hover:underline dark:text-zinc-300"
+                    >
+                      {post.category.title}
+                    </Link>
+                  )}
+                  <span>·</span>
+                  <span className="inline-flex items-center gap-1">
+                    <Eye className="h-3 w-3" />
+                    {post.views}
+                  </span>
+                </div>
+                <Link
+                  href={`/posts/${encodeURIComponent(post.slug)}`}
+                  className="line-clamp-2 font-serif text-base font-semibold leading-snug text-zinc-900 hover:text-accent dark:text-zinc-100"
+                >
+                  {post.title}
+                </Link>
+                <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+                  {post.author?.name} · {formatDate(post.published_at || post.created_at)}
+                </p>
+              </div>
+            </div>
           ))}
         </div>
       </div>
-      <div className="grid gap-5">
-        <div className=" grid">
-          <p className=" font-light text-gray-500">Discover by topic</p>
-          <h1 className="text-xl font-bold">Categories</h1>
+
+      <div className="border-t border-zinc-200/80 pt-8 dark:border-zinc-800/80">
+        <h2 className="mb-4 text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+          Discover Topics
+        </h2>
+        <div className="flex flex-wrap gap-2">
+          {categories.map((cat) => (
+            <Link
+              key={cat.slug}
+              href={`/tag/${cat.slug}`}
+              className="rounded-full border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 transition hover:border-zinc-400 hover:text-zinc-950 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:border-zinc-600 dark:hover:text-white"
+            >
+              {cat.title}
+            </Link>
+          ))}
         </div>
-        <CategoryList />
       </div>
     </aside>
   );
-};
-
-export default SideMenu;
+}

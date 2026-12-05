@@ -5,33 +5,28 @@ const nextConfig = {
     remotePatterns: [
       {
         protocol: "https",
-        hostname: "api.dicebear.com",
-        port: "",
+        hostname: "*.supabase.co",
       },
       {
         protocol: "https",
-        hostname: "*.googleusercontent.com",
-        port: "",
-        pathname: "**",
-      },
-      {
-        protocol: "https",
-        hostname: "firebasestorage.googleapis.com",
-        port: "",
-      },
-      {
-        protocol: "https",
-        hostname: "robohash.org",
-        port: "",
+        hostname: "images.unsplash.com",
       },
       {
         protocol: "https",
         hostname: "picsum.photos",
-        port: "",
+      },
+      {
+        protocol: "https",
+        hostname: "api.dicebear.com",
+      },
+      {
+        protocol: "https",
+        hostname: "*.googleusercontent.com",
       },
     ],
     unoptimized: true,
   },
   output: "standalone",
 };
+
 export default nextConfig;

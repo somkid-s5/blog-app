@@ -1,88 +1,167 @@
-import SideMenu from "@/components/SideMenu";
-import axios from "axios";
-import { Console } from "console";
-import Image from "next/image";
+import type { Metadata } from "next";
 import Link from "next/link";
-import React from "react";
+import Image from "next/image";
+import { notFound } from "next/navigation";
+import { ArrowLeft, Clock, Eye } from "lucide-react";
+import { createClient } from "@/lib/supabase/server";
+import { getPostBySlug } from "@/lib/queries/posts";
+import { formatDate } from "@/lib/utils/format";
+import { sanitizeHtml } from "@/lib/utils/sanitize";
+import ViewTracker from "@/components/ViewTracker";
+import PostActions from "@/components/PostActions";
+import CommentSection from "@/components/CommentSection";
 
-const getData = async (slug: string) => {
-  try {
-    const res = await axios.get(process.env.NEXT_PUBLIC_URL?.replace(/\/+$/, "") + `/api/posts/${slug}`, {
-      headers: {
-        "Cache-Control": "no-store",
-      },
-    });
+export const dynamic = "force-dynamic";
 
-    return res.data;
-  } catch (error) {
-    throw new Error("Failed to fetch data");
-  }
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const post = await getPostBySlug(slug);
+  if (!post) return { title: "Story not found" };
 
-interface Params {
-  params: {
-    slug: string;
+  return {
+    title: post.title,
+    description: post.excerpt,
   };
 }
 
-const SinglePage: React.FC<Params> = async ({ params }) => {
-  const { slug } = params;
-  const data = await getData(slug);
+export default async function SinglePostPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  const post = await getPostBySlug(slug, user?.id);
+
+  if (!post) {
+    notFound();
+  }
+
+  const isOwner = user?.id === post.author_id;
+  if (post.status === "draft" && !isOwner) {
+    notFound();
+  }
+
+  const cleanContent = sanitizeHtml(post.content);
+
   return (
-    <main className="px-2  py-8">
-      <section className="grid gap-10 justify-center  w-full max-w-screen-lg  mx-auto relative ">
-        <div className="grid gap-3 justify-start ">
-          <h1 className="text-5xl font-bold ">{data.title}</h1>
-          <Link
-            href={`/tag/${data.cat.slug}`}
-            className="btn-tag"
-          >
-            {data.cat.title}
-          </Link>
-          <div className="relative mt-5 flex  items-center gap-x-4">
-            <Image
-              src={data.user.image}
-              width={64}
-              height={64}
-              alt=""
-              className="h-10 w-10 rounded-full bg-gray-50"
-              priority={true}
-              quality={10}
-            />
-            <div className="text-sm ">
-              <p className="font-semibold text-gray-900 dark:text-gray-200">
-                <Link href="/">
-                  <span className="absolute inset-0" />
-                  {data.user.name}
-                </Link>
+    <article className="mx-auto max-w-3xl py-10">
+      {post.status === "published" && <ViewTracker slug={post.slug} />}
+
+      <Link
+        href="/"
+        className="mb-8 inline-flex items-center gap-1.5 text-sm font-medium text-zinc-500 transition hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
+      >
+        <ArrowLeft className="h-4 w-4" />
+        Back to stories
+      </Link>
+
+      <header className="space-y-5">
+        <div className="flex flex-wrap items-center gap-3 text-xs">
+          {post.status === "draft" && (
+            <span className="rounded-full bg-amber-100 px-3 py-1 font-semibold text-amber-800 dark:bg-amber-950 dark:text-amber-300">
+              Draft Preview
+            </span>
+          )}
+          {post.category && (
+            <Link
+              href={`/tag/${post.category.slug}`}
+              className="rounded-full bg-emerald-50 px-3 py-1 font-medium text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-950/50 dark:text-emerald-300"
+            >
+              {post.category.title}
+            </Link>
+          )}
+          <span className="inline-flex items-center gap-1 text-zinc-500 dark:text-zinc-400">
+            <Clock className="h-3.5 w-3.5" />
+            {post.reading_time} min read
+          </span>
+          <span className="inline-flex items-center gap-1 text-zinc-500 dark:text-zinc-400">
+            <Eye className="h-3.5 w-3.5" />
+            {post.views} views
+          </span>
+        </div>
+
+        <h1 className="font-serif text-3xl font-bold leading-tight tracking-tight text-zinc-900 sm:text-5xl dark:text-zinc-50">
+          {post.title}
+        </h1>
+
+        {post.excerpt && (
+          <p className="text-lg leading-relaxed text-zinc-600 dark:text-zinc-300">
+            {post.excerpt}
+          </p>
+        )}
+
+        {post.author && (
+          <div className="flex items-center gap-3 pt-2">
+            <Link href={`/authors/${post.author.id}`}>
+              <Image
+                src={
+                  post.author.avatar_url ||
+                  `https://api.dicebear.com/9.x/notionists-neutral/png?seed=${post.author.id}`
+                }
+                alt={post.author.name}
+                width={44}
+                height={44}
+                className="h-11 w-11 rounded-full object-cover"
+              />
+            </Link>
+            <div>
+              <Link
+                href={`/authors/${post.author.id}`}
+                className="text-sm font-semibold text-zinc-900 hover:underline dark:text-zinc-100"
+              >
+                {post.author.name}
+              </Link>
+              <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                {post.author.role} ·{" "}
+                {formatDate(post.published_at || post.created_at)}
               </p>
-              <p className="text-gray-600 dark:text-gray-300">Co-Founder / CTO</p>
             </div>
           </div>
-        </div>
-        <hr className="dark:border-gray-500  " />
-        <div className="w-full h-96 relative  ">
+        )}
+
+        <PostActions
+          postId={post.id}
+          postSlug={post.slug}
+          initialLikesCount={post.likesCount}
+          initialIsLiked={post.isLiked}
+          initialIsBookmarked={post.isBookmarked}
+          isOwner={isOwner}
+          isAuthenticated={Boolean(user)}
+        />
+      </header>
+
+      {post.cover_image && (
+        <div className="relative my-8 aspect-[16/9] w-full overflow-hidden rounded-2xl bg-zinc-100 dark:bg-zinc-900">
           <Image
-            src={data.image}
-            alt=""
+            src={post.cover_image}
+            alt={post.title}
             fill
-            className="object-cover object-center rounded-lg  "
-            priority={true}
+            priority
+            className="object-cover"
           />
         </div>
-        <div
-          className="px-4 lg:px-0 mt-12 text-gray-700 dark:text-gray-200 max-w-screen-md mx-auto text-lg leading-relaxed"
-          dangerouslySetInnerHTML={{ __html: data.content }}
-        ></div>
-      </section>
-      {/* <section>
-        <div></div>
-        <div className="flex-1">
-        <SideMenu />
-      </div>
-      </section> */}
-    </main>
-  );
-};
+      )}
 
-export default SinglePage;
+      <div
+        className="prose prose-lg prose-zinc mt-8 max-w-none dark:prose-invert prose-headings:font-serif prose-headings:tracking-tight prose-a:text-accent prose-blockquote:border-l-accent prose-blockquote:font-serif prose-blockquote:italic prose-img:rounded-xl"
+        dangerouslySetInnerHTML={{ __html: cleanContent }}
+      />
+
+      <CommentSection
+        postId={post.id}
+        postSlug={post.slug}
+        comments={post.comments}
+        currentUserId={user?.id}
+      />
+    </article>
+  );
+}
