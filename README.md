@@ -6,7 +6,7 @@
 
 ![Blog App capability overview](assets/readme/cover.svg)
 
-[Live demo](https://blog-app-natc.vercel.app/)
+[Previous demo URL](https://blog-app-natc.vercel.app/)
 
 ![Next.js](https://img.shields.io/badge/Next.js-14-black?logo=next.js)
 ![MongoDB](https://img.shields.io/badge/MongoDB-Database-47a248?logo=mongodb)
@@ -33,7 +33,7 @@ A full-stack web development project with a public post feed, authenticated cont
 
 ## Product preview
 
-[Open the live blog](https://blog-app-natc.vercel.app/) to explore its feed and navigation. The cover summarizes capabilities, not a screenshot. The live demo is the place to inspect the actual interface.
+The previous public deployment is linked above for reference. The cover summarizes capabilities, not a screenshot. The previous demo URL did not return a validated public page during the December 5, 2026 capture attempt. Use local development with a separate test database; no new screenshot is claimed.
 
 ## Local development
 
