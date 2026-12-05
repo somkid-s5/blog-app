@@ -16,14 +16,12 @@
 
 ## Overview
 
-Full-stack blogging platform built with Next.js 14 (App Router), TypeScript, Tailwind CSS, Prisma, MongoDB, NextAuth, and Firebase Storage.
-
-**Live Demo:** [https://blog-app-natc.vercel.app/](https://blog-app-natc.vercel.app/)
+A full-stack web development project with a public post feed, authenticated content editing and cloud-backed media. The repository includes Docker packaging and a sample environment file; the current code also updates the Sharp dependency for image processing.
 
 ## Tech stack
 
-- **Framework:** Next.js 14, TypeScript, Tailwind CSS
-- **Database & Auth:** Prisma, MongoDB, NextAuth (Credentials & Google OAuth)
+- **Framework:** Next.js 14.2, React 18, TypeScript 5, Tailwind CSS 3.4
+- **Database & Auth:** Prisma 5.13, MongoDB, NextAuth 4 (Credentials & Google OAuth)
 - **Media & Editor:** Firebase Storage, ReactQuill
 
 ## Features
@@ -47,3 +45,16 @@ npm ci
 npx prisma generate
 npm run dev
 ```
+
+Open http://localhost:3000. Use a separate development database and Firebase project; never commit environment secrets.
+
+## Verification
+
+```bash
+npm run lint
+npm run build
+```
+
+## Packaging and limitations
+
+A Node.js 20 Alpine Dockerfile and Compose configuration are included. Review environment requirements and dependency security before production use; the linked demo and historical project do not establish current production readiness.
