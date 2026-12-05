@@ -6,6 +6,7 @@ import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { createClient } from "@/lib/supabase/client";
+import { isDemoMode } from "@/lib/demo";
 
 export default function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
   const router = useRouter();
@@ -17,8 +18,32 @@ export default function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const [demoLoading, setDemoLoading] = useState(false);
 
   const isSignIn = mode === "sign-in";
+  const demoEnabled = isDemoMode();
+
+  const handleDemoLogin = async () => {
+    setDemoLoading(true);
+    try {
+      const res = await fetch("/api/demo/login", { method: "POST" });
+      const payload = (await res.json().catch(() => null)) as {
+        error?: string;
+      } | null;
+      if (!res.ok) {
+        throw new Error(payload?.error || "Demo login failed.");
+      }
+      toast.success("Signed in to Demo Author account!");
+      router.push(safeNext);
+      router.refresh();
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : "Demo login failed."
+      );
+    } finally {
+      setDemoLoading(false);
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -70,7 +95,9 @@ export default function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
           router.refresh();
         } else {
           toast.success(
-            "Account created! Please check your email to confirm your address."
+            demoEnabled
+              ? "Account created! Check your email to confirm, or click 1-Click Demo Login to test immediately."
+              : "Account created! Please check your email to confirm your address."
           );
           router.push("/auth/sign-in");
         }
@@ -113,6 +140,32 @@ export default function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
               : "Create an account to publish your stories."}
           </p>
         </div>
+
+        {demoEnabled && (
+          <div className="mb-6 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4">
+            <div className="flex items-center justify-between gap-2 mb-2">
+              <span className="text-xs font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
+                Quick Interviewer Access
+              </span>
+              <span className="text-[11px] font-mono text-emerald-700/80 dark:text-emerald-300/80">
+                Demo Author
+              </span>
+            </div>
+            <p className="text-xs text-zinc-600 dark:text-zinc-300 mb-3">
+              Skip registration and explore writing, editing, likes, and comments right away.
+            </p>
+            <button
+              type="button"
+              onClick={handleDemoLogin}
+              disabled={demoLoading || loading}
+              className="w-full rounded-full bg-emerald-600 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-500 disabled:opacity-50"
+            >
+              {demoLoading
+                ? "Signing in..."
+                : "1-Click Demo Login (Somkid Editorial)"}
+            </button>
+          </div>
+        )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
           {!isSignIn && (

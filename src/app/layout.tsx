@@ -3,6 +3,7 @@ import { Inter, Newsreader, Noto_Sans_Thai } from "next/font/google";
 import "./globals.css";
 import ThemeProvider from "@/providers/ThemeProviders";
 import Navbar, { type NavbarUser } from "@/components/Navbar";
+import DemoBanner from "@/components/DemoBanner";
 import Footer from "@/components/Footer";
 import { createClient } from "@/lib/supabase/server";
 
@@ -72,6 +73,7 @@ export default async function RootLayout({
     >
       <body className="min-h-screen font-sans">
         <ThemeProvider>
+          <DemoBanner />
           <Navbar user={navUser} />
           <main className="mx-auto min-h-[calc(100vh-14rem)] max-w-6xl px-4 sm:px-6">
             {children}
