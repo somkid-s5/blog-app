@@ -16,7 +16,7 @@ interface resType {
 }
 
 const getData = async (cat: string): Promise<resType> => {
-  const res = await fetch(process.env.NEXT_PUBLIC_URL + `/api/posts?&cat=${cat}`, {
+  const res = await fetch(process.env.NEXT_PUBLIC_URL?.replace(/\/+$/, "") + `/api/posts?&cat=${cat}`, {
     cache: "no-store",
   });
 
@@ -35,7 +35,7 @@ const TagPage = async ({ params }: { params: TypeSlug }) => {
     <div className="grid my-5 gap-5 p-5">
       <div className="grid gap-5  justify-center text-center">
         <CategoryList />
-        <h1 className="text-4xl font-bold">{posts[1].cat.title}</h1>
+        <h1 className="text-4xl font-bold">{posts[0]?.cat?.title ?? slug}</h1>
       </div>
       <div className="grid gap-5">
         <h1 className="text-xl font-bold">Recent Post</h1>

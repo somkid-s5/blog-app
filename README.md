@@ -33,7 +33,15 @@ A full-stack web development project with a public post feed, authenticated cont
 
 ## Product preview
 
-The previous public deployment is linked above for reference. The cover summarizes capabilities, not a screenshot. The previous demo URL did not return a validated public page during the December 5, 2026 capture attempt. Use local development with a separate test database; no new screenshot is claimed.
+The screenshots show the Next.js app running locally with sample posts and a fixture API. The previous public deployment returned HTTP 500 during verification on December 5, 2026.
+
+### Home feed
+
+![Blog App home feed with sample posts](assets/readme/screenshots/home.webp)
+
+### Category page
+
+![Blog App Automation category with one sample post](assets/readme/screenshots/category.webp)
 
 ## Local development
 

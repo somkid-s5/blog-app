@@ -24,7 +24,6 @@ const PostCard: React.FC<PostCardProps> = ({ item, key, style }) => {
             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
             className="object-cover  h-full object-center rounded-lg "
             loading="lazy"
-            placeholder="blur"
             quality={20}
 
           />

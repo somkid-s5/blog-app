@@ -7,7 +7,7 @@ interface resType {
 }
 
 const getData = async (): Promise<resType> => {
-  const res = await fetch(process.env.NEXT_PUBLIC_URL + "/api/posts/popular", {
+  const res = await fetch(process.env.NEXT_PUBLIC_URL?.replace(/\/+$/, "") + "/api/posts/popular", {
     cache: "no-store",
   });
 

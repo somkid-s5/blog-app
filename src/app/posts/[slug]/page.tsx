@@ -7,7 +7,7 @@ import React from "react";
 
 const getData = async (slug: string) => {
   try {
-    const res = await axios.get(process.env.NEXT_PUBLIC_URL + `/api/posts/${slug}`, {
+    const res = await axios.get(process.env.NEXT_PUBLIC_URL?.replace(/\/+$/, "") + `/api/posts/${slug}`, {
       headers: {
         "Cache-Control": "no-store",
       },
@@ -67,7 +67,6 @@ const SinglePage: React.FC<Params> = async ({ params }) => {
             alt=""
             fill
             className="object-cover object-center rounded-lg  "
-            placeholder="blur"
             priority={true}
           />
         </div>

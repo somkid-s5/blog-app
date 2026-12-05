@@ -82,7 +82,7 @@ const UserAuthForm = ({ params }: { params: { slug: string } }) => {
       let loadingToast = toast.loading("loading...");
       try {
         const response = await axios.post(
-          process.env.NEXT_PUBLIC_URL + "api/auth/signup",
+          "/api/auth/signup",
           formData
         );
         toast.dismiss(loadingToast);

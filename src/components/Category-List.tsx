@@ -11,7 +11,7 @@ interface Category_Type {
 const getData = async (): Promise<Category_Type[]> => {
   try {
     const res = await axios.get<Category_Type[]>(
-      process.env.NEXT_PUBLIC_URL + "api/categories",
+      process.env.NEXT_PUBLIC_URL?.replace(/\/+$/, "") + "/api/categories",
       {
         headers: {
           "Cache-Control": "no-store",
